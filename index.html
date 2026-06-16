@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07111f" />
+  <meta name="description" content="Atlas clínico interativo do fluxo completo do diabetes mellitus tipo 2: rastreamento, diagnóstico, metas, tratamento, monitoramento, flashcards e casos clínicos." />
+  <title>Atlas Clínico DM2 — Fluxo Integral</title>
+  <style>
+    :root {
+      --bg: #06101d;
+      --bg-soft: #0b1828;
+      --panel: rgba(12, 26, 43, .78);
+      --panel-strong: rgba(15, 33, 54, .94);
+      --text: #edf7ff;
+      --muted: #9bb2c7;
+      --line: rgba(160, 205, 235, .16);
+      --primary: #4dd8ff;
+      --primary-2: #65f2d0;
+      --accent: #8ca8ff;
+      --warning: #ffc56e;
+      --danger: #ff7f8f;
+      --success: #68e5a3;
+      --shadow: 0 22px 60px rgba(0,0,0,.34);
+      --radius: 24px;
+      --radius-sm: 16px;
+      --topbar: rgba(5, 14, 25, .78);
+    }
+    body[data-theme="light"] {
+      --bg: #eef7fb;
+      --bg-soft: #e4f0f6;
+      --panel: rgba(255,255,255,.78);
+      --panel-strong: rgba(255,255,255,.96);
+      --text: #102234;
+      --muted: #526a7e;
+      --line: rgba(28, 80, 110, .15);
+      --primary: #007fa8;
+      --primary-2: #008c72;
+      --accent: #526bd8;
+      --warning: #9b6500;
+      --danger: #b62242;
+      --success: #087c4c;
+      --shadow: 0 22px 55px rgba(41, 83, 108, .18);
+      --topbar: rgba(239, 248, 252, .82);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% 5%, rgba(77,216,255,.12), transparent 28%),
+        radial-gradient(circle at 88% 18%, rgba(101,242,208,.09), transparent 26%),
+        radial-gradient(circle at 46% 85%, rgba(140,168,255,.11), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.65), transparent 78%);
+      z-index: -1;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--primary); }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      background: var(--topbar);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1480px;
+      margin: auto;
+      min-height: 72px;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand { display:flex; align-items:center; gap:12px; min-width: 230px; }
+    .brand-mark {
+      width: 42px; height:42px; border-radius:14px;
+      display:grid; place-items:center;
+      background: linear-gradient(135deg, rgba(77,216,255,.25), rgba(101,242,208,.17));
+      border:1px solid rgba(125,225,255,.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .brand-mark svg { width:25px; height:25px; }
+    .brand strong { display:block; font-size:.98rem; letter-spacing:.01em; }
+    .brand small { display:block; color:var(--muted); font-size:.74rem; }
+    .nav-scroll { display:flex; gap:6px; overflow:auto; scrollbar-width:none; flex:1; padding:2px; }
+    .nav-scroll::-webkit-scrollbar { display:none; }
+    .nav-link, .icon-btn, .pill-btn, .seg-btn, .answer-btn {
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.035);
+      border-radius: 13px;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+    .nav-link { padding:9px 12px; white-space:nowrap; color:var(--muted); font-size:.82rem; }
+    .nav-link:hover, .nav-link.active { color:var(--text); border-color:rgba(77,216,255,.36); background:rgba(77,216,255,.09); }
+    .icon-btn { width:42px; height:42px; display:grid; place-items:center; flex:0 0 auto; }
+    .icon-btn:hover { transform:translateY(-1px); border-color:rgba(77,216,255,.36); }
+    .icon-btn svg { width:20px; height:20px; }
+    .page { max-width:1480px; margin:auto; padding: 34px 22px 100px; }
+    .hero {
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap:22px;
+      min-height: 560px;
+      align-items:stretch;
+    }
+    .glass {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+    }
+    .hero-main { padding: clamp(28px, 5vw, 70px); position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+    .hero-main::after {
+      content:"";
+      position:absolute;
+      width:430px; height:430px; border-radius:50%;
+      right:-170px; top:-160px;
+      background:radial-gradient(circle, rgba(77,216,255,.22), rgba(77,216,255,0) 67%);
+      pointer-events:none;
+    }
+    .eyebrow { color:var(--primary-2); font-size:.77rem; letter-spacing:.16em; text-transform:uppercase; font-weight:750; }
+    h1 { font-size:clamp(2.45rem, 6vw, 5.9rem); line-height:.95; margin:18px 0 20px; letter-spacing:-.055em; max-width: 920px; }
+    .gradient-text { background:linear-gradient(100deg, var(--primary), var(--primary-2) 55%, var(--accent)); color:transparent; background-clip:text; -webkit-background-clip:text; }
+    .lead { color:var(--muted); font-size:clamp(1rem, 1.4vw, 1.18rem); max-width:780px; margin:0; }
+    .hero-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:30px; }
+    .pill-btn { padding:13px 17px; font-weight:750; display:inline-flex; gap:9px; align-items:center; }
+    .pill-btn.primary { color:#05202c; background:linear-gradient(135deg, #55dfff, #72f2ce); border-color:transparent; }
+    .pill-btn:hover { transform:translateY(-2px); }
+    .hero-side { display:grid; gap:14px; grid-template-rows:auto auto 1fr; }
+    .side-card { padding:22px; }
+    .source-chips { display:flex; gap:8px; flex-wrap:wrap; }
+    .chip { border:1px solid var(--line); background:rgba(255,255,255,.035); border-radius:999px; padding:7px 10px; font-size:.78rem; color:var(--muted); }
+    .chip strong { color:var(--text); }
+    .quick-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:16px; }
+    .quick-stat { padding:15px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.025); }
+    .quick-stat b { font-size:1.35rem; display:block; color:var(--primary); }
+    .quick-stat span { font-size:.76rem; color:var(--muted); }
+    .alert-card { border-color:rgba(255,197,110,.28); background:linear-gradient(145deg, rgba(255,197,110,.08), var(--panel)); }
+    .alert-card h3 { margin:0 0 9px; font-size:1rem; }
+    .alert-card p { margin:0; color:var(--muted); font-size:.88rem; }
+    .section { margin-top:76px; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:18px; margin-bottom:20px; }
+    .section-head h2 { font-size:clamp(1.8rem, 4vw, 3rem); margin:5px 0 0; letter-spacing:-.035em; }
+    .section-head p { margin:0; max-width:760px; color:var(--muted); }
+    .kicker { color:var(--primary); font-size:.76rem; text-transform:uppercase; letter-spacing:.15em; font-weight:800; }
+    .subtle { color:var(--muted); }
+    .flow-map { padding:24px; overflow:auto; }
+    .flow-track { display:grid; grid-template-columns:repeat(8, minmax(210px, 1fr)); gap:16px; min-width:1760px; align-items:stretch; }
+    .flow-step {
+      position:relative; padding:20px; border-radius:20px; border:1px solid var(--line);
+      background:linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+      min-height:240px; cursor:pointer; transition:.25s ease;
+    }
+    .flow-step:hover { transform:translateY(-5px); border-color:rgba(77,216,255,.42); }
+    .flow-step:not(:last-child)::after { content:""; position:absolute; top:50%; right:-17px; width:17px; height:2px; background:linear-gradient(90deg, var(--primary), transparent); }
+    .step-n { width:34px; height:34px; border-radius:12px; display:grid; place-items:center; background:rgba(77,216,255,.12); border:1px solid rgba(77,216,255,.28); color:var(--primary); font-weight:800; }
+    .flow-step h3 { margin:18px 0 8px; font-size:1.05rem; }
+    .flow-step p { margin:0; color:var(--muted); font-size:.84rem; }
+    .flow-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:15px; }
+    .flow-tags span { font-size:.68rem; padding:5px 7px; border-radius:999px; background:rgba(255,255,255,.045); border:1px solid var(--line); }
+    .step-detail { display:none; margin-top:16px; padding-top:15px; border-top:1px solid var(--line); color:var(--muted); font-size:.82rem; }
+    .flow-step.open .step-detail { display:block; }
+    .flow-step.open { min-height:350px; border-color:rgba(101,242,208,.35); }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+    .card { padding:22px; }
+    .card h3 { margin:0 0 6px; font-size:1.08rem; }
+    .card h4 { margin:0 0 8px; }
+    .criterion-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-top:18px; }
+    .criterion { border:1px solid var(--line); background:rgba(255,255,255,.025); border-radius:17px; padding:16px; }
+    .criterion b { display:block; font-size:1.18rem; color:var(--primary); margin:5px 0; }
+    .criterion small { color:var(--muted); }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    label { display:block; color:var(--muted); font-size:.8rem; margin-bottom:5px; }
+    input, select {
+      width:100%; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.035); color:var(--text); padding:12px 13px; outline:none;
+    }
+    input:focus, select:focus { border-color:rgba(77,216,255,.5); box-shadow:0 0 0 3px rgba(77,216,255,.08); }
+    select option { color:#111; }
+    .check-row { display:flex; align-items:center; gap:9px; padding:8px 0; color:var(--muted); font-size:.86rem; }
+    .check-row input { width:18px; height:18px; accent-color:var(--primary); }
+    .result-box { margin-top:14px; padding:16px; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.025); min-height:86px; }
+    .result-box strong { display:block; margin-bottom:5px; }
+    .result-box.success { border-color:rgba(104,229,163,.35); background:rgba(104,229,163,.07); }
+    .result-box.warn { border-color:rgba(255,197,110,.35); background:rgba(255,197,110,.07); }
+    .result-box.danger { border-color:rgba(255,127,143,.38); background:rgba(255,127,143,.08); }
+    .note { padding:13px 15px; border-left:3px solid var(--primary); background:rgba(77,216,255,.055); border-radius:0 14px 14px 0; color:var(--muted); font-size:.84rem; }
+    .target-card { border:1px solid var(--line); border-radius:18px; padding:18px; background:rgba(255,255,255,.025); }
+    .target-card .value { font-size:1.75rem; letter-spacing:-.04em; color:var(--primary); font-weight:800; }
+    .target-card small { color:var(--muted); }
+    .segmented { display:flex; gap:6px; flex-wrap:wrap; padding:6px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.02); margin-bottom:18px; }
+    .seg-btn { padding:10px 14px; border-color:transparent; color:var(--muted); }
+    .seg-btn.active { color:var(--text); background:rgba(77,216,255,.11); border-color:rgba(77,216,255,.28); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+    .decision-lane { display:grid; grid-template-columns:repeat(5,minmax(190px,1fr)); gap:12px; overflow:auto; padding-bottom:5px; }
+    .decision-node { position:relative; min-height:190px; padding:18px; border:1px solid var(--line); border-radius:18px; background:rgba(255,255,255,.025); }
+    .decision-node:not(:last-child)::after { content:"→"; position:absolute; right:-15px; top:45%; color:var(--primary); font-size:1.2rem; z-index:2; }
+    .decision-node b { color:var(--primary-2); }
+    .decision-node p { color:var(--muted); font-size:.82rem; }
+    .mini-list { margin:10px 0 0; padding-left:18px; color:var(--muted); font-size:.84rem; }
+    .mini-list li { margin:6px 0; }
+    .rec-box { margin-top:16px; padding:20px; border:1px solid rgba(101,242,208,.25); border-radius:18px; background:linear-gradient(145deg, rgba(101,242,208,.07), rgba(77,216,255,.035)); }
+    .rec-box h4 { margin:0 0 8px; }
+    .tag-line { display:flex; flex-wrap:wrap; gap:7px; margin-top:11px; }
+    .tag-line span { padding:6px 9px; border-radius:999px; border:1px solid var(--line); font-size:.72rem; color:var(--muted); }
+    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:20px; }
+    table { width:100%; border-collapse:collapse; min-width:1100px; background:rgba(255,255,255,.015); }
+    th, td { padding:14px 15px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { position:sticky; top:0; z-index:1; background:var(--panel-strong); color:var(--primary); font-size:.76rem; letter-spacing:.06em; text-transform:uppercase; }
+    td { font-size:.84rem; color:var(--muted); }
+    td strong { color:var(--text); }
+    tr:hover td { background:rgba(77,216,255,.025); }
+    .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .filter-btn { padding:8px 11px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--muted); cursor:pointer; }
+    .filter-btn.active { color:var(--text); border-color:rgba(77,216,255,.36); background:rgba(77,216,255,.08); }
+    .timeline { position:relative; padding-left:28px; }
+    .timeline::before { content:""; position:absolute; left:10px; top:8px; bottom:8px; width:2px; background:linear-gradient(var(--primary), rgba(77,216,255,.08)); }
+    .timeline-item { position:relative; margin-bottom:18px; padding:18px; border:1px solid var(--line); border-radius:18px; background:rgba(255,255,255,.02); }
+    .timeline-item::before { content:""; position:absolute; left:-25px; top:23px; width:11px; height:11px; border-radius:50%; background:var(--primary); box-shadow:0 0 0 5px rgba(77,216,255,.12); }
+    .timeline-item h4 { margin:0 0 6px; }
+    .timeline-item p { margin:0; color:var(--muted); font-size:.85rem; }
+    .checklist { display:grid; gap:9px; }
+    .checkitem { display:flex; align-items:flex-start; gap:11px; padding:13px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.02); }
+    .checkitem input { width:19px; height:19px; accent-color:var(--primary-2); margin-top:2px; }
+    .checkitem b { display:block; font-size:.88rem; }
+    .checkitem small { color:var(--muted); }
+    .comp-card { min-height:230px; position:relative; overflow:hidden; }
+    .comp-card::after { content:""; position:absolute; width:150px; height:150px; right:-65px; bottom:-70px; border-radius:50%; background:radial-gradient(circle, rgba(77,216,255,.12), transparent 68%); }
+    .comp-card .label { font-size:.7rem; color:var(--primary); text-transform:uppercase; letter-spacing:.12em; font-weight:800; }
+    .comp-card ul { color:var(--muted); padding-left:18px; font-size:.83rem; }
+    .study-layout { display:grid; grid-template-columns:.92fr 1.08fr; gap:20px; }
+    .flashcard-shell { perspective:1200px; min-height:380px; }
+    .flashcard { width:100%; height:380px; position:relative; transform-style:preserve-3d; transition:transform .55s cubic-bezier(.2,.8,.2,1); cursor:pointer; }
+    .flashcard.flipped { transform:rotateY(180deg); }
+    .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border:1px solid var(--line); border-radius:24px; padding:32px; background:linear-gradient(145deg, var(--panel-strong), rgba(77,216,255,.05)); display:flex; flex-direction:column; justify-content:center; box-shadow:var(--shadow); }
+    .face.back { transform:rotateY(180deg); background:linear-gradient(145deg, var(--panel-strong), rgba(101,242,208,.06)); }
+    .face .deck-meta { position:absolute; top:20px; left:22px; right:22px; display:flex; justify-content:space-between; color:var(--muted); font-size:.74rem; }
+    .face h3 { font-size:clamp(1.45rem,3vw,2.15rem); line-height:1.22; margin:0; letter-spacing:-.025em; }
+    .face p { font-size:1rem; color:var(--muted); }
+    .study-controls { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .progress { height:8px; border-radius:999px; background:rgba(255,255,255,.055); overflow:hidden; margin-top:14px; }
+    .progress > span { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--primary), var(--primary-2)); transition:.3s; }
+    .case-list { display:grid; gap:14px; max-height:650px; overflow:auto; padding-right:4px; }
+    .case-card { border:1px solid var(--line); border-radius:18px; padding:18px; background:rgba(255,255,255,.02); }
+    .case-card h4 { margin:0 0 9px; }
+    .case-card p { color:var(--muted); font-size:.86rem; }
+    .answers { display:grid; gap:8px; margin-top:12px; }
+    .answer-btn { text-align:left; padding:11px 12px; color:var(--muted); }
+    .answer-btn:hover { color:var(--text); border-color:rgba(77,216,255,.36); }
+    .answer-btn.correct { border-color:rgba(104,229,163,.5); background:rgba(104,229,163,.08); color:var(--text); }
+    .answer-btn.wrong { border-color:rgba(255,127,143,.5); background:rgba(255,127,143,.08); color:var(--text); }
+    .case-feedback { display:none; margin-top:12px; padding:12px; border-radius:13px; background:rgba(255,255,255,.03); color:var(--muted); font-size:.82rem; }
+    .case-feedback.show { display:block; }
+    .footer { margin-top:80px; padding:28px; text-align:center; color:var(--muted); font-size:.8rem; border-top:1px solid var(--line); }
+    .modal { position:fixed; inset:0; z-index:70; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.55); backdrop-filter:blur(10px); }
+    .modal.open { display:flex; }
+    .modal-card { width:min(720px,100%); max-height:85vh; overflow:auto; padding:24px; background:var(--panel-strong); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow); }
+    .modal-head { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+    .search-results { display:grid; gap:8px; margin-top:14px; }
+    .search-hit { padding:12px; border:1px solid var(--line); border-radius:13px; cursor:pointer; background:rgba(255,255,255,.025); }
+    .search-hit b { display:block; }
+    .search-hit small { color:var(--muted); }
+    .toast { position:fixed; right:18px; bottom:18px; z-index:90; padding:12px 15px; border:1px solid var(--line); background:var(--panel-strong); border-radius:14px; box-shadow:var(--shadow); opacity:0; transform:translateY(12px); pointer-events:none; transition:.25s; max-width:360px; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .print-only { display:none; }
+    @media (max-width:1100px) {
+      .hero { grid-template-columns:1fr; min-height:auto; }
+      .hero-side { grid-template-columns:1fr 1fr; grid-template-rows:auto; }
+      .hero-side .side-card:last-child { grid-column:1/-1; }
+      .criterion-grid { grid-template-columns:repeat(3,1fr); }
+      .grid-4 { grid-template-columns:repeat(2,1fr); }
+      .study-layout { grid-template-columns:1fr; }
+    }
+    @media (max-width:760px) {
+      .topbar-inner { padding:10px 13px; }
+      .brand { min-width:auto; }
+      .brand span { display:none; }
+      .nav-scroll { order:3; flex-basis:100%; }
+      .topbar-inner { flex-wrap:wrap; }
+      .page { padding:22px 13px 80px; }
+      .hero-main { padding:28px 22px; }
+      h1 { font-size:3rem; }
+      .hero-side { grid-template-columns:1fr; }
+      .hero-side .side-card:last-child { grid-column:auto; }
+      .section { margin-top:58px; }
+      .section-head { display:block; }
+      .section-head p { margin-top:8px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns:1fr; }
+      .criterion-grid { grid-template-columns:repeat(2,1fr); }
+      .form-grid { grid-template-columns:1fr; }
+      .decision-lane { grid-template-columns:repeat(5, 245px); }
+      .flashcard, .flashcard-shell { min-height:430px; height:430px; }
+      .face { padding:26px 22px; }
+      .quick-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media (max-width:430px) {
+      .criterion-grid { grid-template-columns:1fr; }
+      .quick-grid { grid-template-columns:1fr 1fr; }
+      .pill-btn { width:100%; justify-content:center; }
+    }
+    @media print {
+      .topbar, .hero-actions, .study-controls, .filters, .modal, .toast, .icon-btn { display:none !important; }
+      body { background:white; color:#111; }
+      .glass, .card, .target-card, .criterion, .timeline-item, .comp-card { box-shadow:none; background:white; border-color:#ccc; }
+      .page { max-width:none; padding:0; }
+      .hero { min-height:0; display:block; }
+      .hero-side { display:none; }
+      .section { break-inside:avoid; margin-top:28px; }
+      .print-only { display:block; }
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20"/><path d="M7 7h10v10H7z" opacity=".45"/></svg>
+        </div>
+        <span><strong>Atlas Clínico DM2</strong><small>Fluxo integral e interativo</small></span>
+      </div>
+      <nav class="nav-scroll" aria-label="Navegação principal">
+        <button class="nav-link active" data-target="inicio">Início</button>
+        <button class="nav-link" data-target="fluxo">Fluxo</button>
+        <button class="nav-link" data-target="diagnostico">Diagnóstico</button>
+        <button class="nav-link" data-target="metas">Metas</button>
+        <button class="nav-link" data-target="tratamento">Tratamento</button>
+        <button class="nav-link" data-target="farmacos">Fármacos</button>
+        <button class="nav-link" data-target="monitoramento">Seguimento</button>
+        <button class="nav-link" data-target="complicacoes">Complicações</button>
+        <button class="nav-link" data-target="estudo">Estudo</button>
+        <button class="nav-link" data-target="fontes">Fontes</button>
+      </nav>
+      <button class="icon-btn" id="searchBtn" title="Buscar no atlas" aria-label="Buscar no atlas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="Alternar tema" aria-label="Alternar tema">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="inicio" class="hero">
+      <div class="hero-main glass">
+        <div class="eyebrow">Atualizado com PCDT 2026, SBD 2025 e ADA 2026</div>
+        <h1>Do rastreio ao <span class="gradient-text">cuidado longitudinal</span>.</h1>
+        <p class="lead">Um mapa clínico completo do diabetes mellitus tipo 2: diagnóstico, confirmação, metas individualizadas, escolha terapêutica por perfil cardiorrenal e ponderal, trilha SUS, insulinização, monitoramento, complicações, flashcards e casos clínicos.</p>
+        <div class="hero-actions">
+          <button class="pill-btn primary" data-go="fluxo">Abrir fluxo clínico</button>
+          <button class="pill-btn" data-go="tratamento">Decidir tratamento</button>
+          <button class="pill-btn" data-go="estudo">Modo estudo</button>
+          <button class="pill-btn" id="printBtn">Imprimir resumo</button>
+        </div>
+        <div class="print-only"><strong>Atlas Clínico DM2 — versão impressa</strong></div>
+      </div>
+      <aside class="hero-side">
+        <div class="side-card glass">
+          <div class="kicker">Base científica</div>
+          <h3>Diretrizes usadas</h3>
+          <div class="source-chips">
+            <span class="chip"><strong>Brasil</strong> PCDT 2026</span>
+            <span class="chip"><strong>SBD</strong> Edição 2025</span>
+            <span class="chip"><strong>ADA</strong> Standards 2026</span>
+            <span class="chip"><strong>KDIGO</strong> DRC 2024</span>
+          </div>
+        </div>
+        <div class="side-card glass">
+          <div class="kicker">Números-chave</div>
+          <div class="quick-grid">
+            <div class="quick-stat"><b>≥ 35</b><span>anos: rastrear todos</span></div>
+            <div class="quick-stat"><b>≥ 6,5%</b><span>HbA1c diagnóstica</span></div>
+            <div class="quick-stat"><b>&lt; 7%</b><span>meta usual de HbA1c</span></div>
+            <div class="quick-stat"><b>3 meses</b><span>reavaliar fora da meta</span></div>
+          </div>
+        </div>
+        <div class="side-card glass alert-card">
+          <h3>Atualização conceitual central</h3>
+          <p>Hoje, “primeira linha” não é uma escada única. A escolha inicial deve integrar risco cardiovascular, insuficiência cardíaca, doença renal, obesidade, hipoglicemia, custo, função renal, preferência e distância da HbA1c em relação à meta. O site separa claramente a trilha do SUS da estratégia clínica individualizada.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="fluxo" class="section">
+      <div class="section-head">
+        <div><div class="kicker">Mapa mestre</div><h2>Fluxo integral do paciente com DM2</h2></div>
+        <p>Toque em cada etapa para expandir o raciocínio. O cuidado não termina no controle glicêmico: o desfecho depende do controle simultâneo de risco cardiovascular, renal, peso, pressão, lipídios, retina, nervos e pés.</p>
+      </div>
+      <div class="flow-map glass">
+        <div class="flow-track">
+          <article class="flow-step"><div class="step-n">1</div><h3>Identificar quem rastrear</h3><p>Idade, excesso de peso, fatores de risco e populações especiais.</p><div class="flow-tags"><span>≥35 anos</span><span>FINDRISC</span><span>risco metabólico</span></div><div class="step-detail">Rastrear todos a partir de 35 anos. Em qualquer idade, rastrear quem tenha sobrepeso/obesidade mais fator de risco. Também rastrear gestantes, pessoas com HIV, fibrose cística ou transplante conforme o contexto.</div></article>
+          <article class="flow-step"><div class="step-n">2</div><h3>Diagnosticar e confirmar</h3><p>Jejum, HbA1c, TTGO de 1 h ou 2 h, ou glicemia aleatória com sintomas.</p><div class="flow-tags"><span>jejum ≥126</span><span>A1c ≥6,5</span><span>2 testes</span></div><div class="step-detail">Sem hiperglicemia inequívoca, confirmar com dois resultados anormais, no mesmo teste em dias diferentes ou em dois testes diferentes. Glicemia aleatória ≥200 mg/dL com sintomas clássicos confirma sem repetir.</div></article>
+          <article class="flow-step"><div class="step-n">3</div><h3>Classificar o cenário</h3><p>Gravidade, sintomas, suspeita de DM1, função renal, gestação e descompensação.</p><div class="flow-tags"><span>catabolismo</span><span>cetose</span><span>TFGe</span></div><div class="step-detail">Antes de chamar de “DM2 simples”, excluir sinais de insulinopenia, cetoacidose, síndrome hiperosmolar, uso de corticoide, diabetes monogênico ou autoimune, doença pancreática e causas secundárias.</div></article>
+          <article class="flow-step"><div class="step-n">4</div><h3>Mapear risco e complicações</h3><p>ASCVD, IC, DRC, obesidade, hipoglicemia, retina, nervos e pés.</p><div class="flow-tags"><span>RAC</span><span>TFGe</span><span>fundo de olho</span></div><div class="step-detail">Na primeira avaliação: PA, IMC/cintura, tabagismo, lipídios, creatinina/TFGe, relação albumina-creatinina, exame dos pés, avaliação de neuropatia e rastreamento de retinopatia.</div></article>
+          <article class="flow-step"><div class="step-n">5</div><h3>Definir metas</h3><p>HbA1c, glicemias, peso, pressão e lipídios individualizados.</p><div class="flow-tags"><span>HbA1c &lt;7%</span><span>80–130</span><span>&lt;180</span></div><div class="step-detail">A meta usual é HbA1c &lt;7%, jejum 80–130 mg/dL e pós-prandial &lt;180 mg/dL. Idosos frágeis, comorbidades e risco de hipoglicemia exigem metas menos intensas.</div></article>
+          <article class="flow-step"><div class="step-n">6</div><h3>Escolher tratamento</h3><p>Estilo de vida, fármaco com benefício de órgão e terapia combinada quando necessário.</p><div class="flow-tags"><span>SUS</span><span>cardiorrenal</span><span>peso</span></div><div class="step-detail">Metformina continua central em muitos cenários, mas iSGLT2 e agonistas de GLP-1 podem ser prioritários quando há DRC, IC, alto risco cardiovascular ou obesidade. Sintomas catabólicos e hiperglicemia importante apontam para insulina.</div></article>
+          <article class="flow-step"><div class="step-n">7</div><h3>Reavaliar e intensificar</h3><p>Evitar inércia terapêutica, revisar adesão, técnica, efeitos adversos e acesso.</p><div class="flow-tags"><span>3 meses</span><span>dupla</span><span>tripla</span></div><div class="step-detail">Se fora da meta, reavaliar em cerca de 3 meses. Intensificar sem atraso, mas antes verificar adesão, tolerabilidade, alimentação, atividade física, dose, técnica de aplicação e fatores que elevam glicose.</div></article>
+          <article class="flow-step"><div class="step-n">8</div><h3>Proteger no longo prazo</h3><p>Prevenir hipoglicemia, eventos CV, perda renal, cegueira, úlcera e amputação.</p><div class="flow-tags"><span>seguimento</span><span>vacinas</span><span>autocuidado</span></div><div class="step-detail">Monitorar glicemia, pressão, lipídios, rim, retina, neuropatia e pés. Reavaliar o plano em cada transição de saúde, priorizar educação e desintensificar quando o risco superar o benefício.</div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="diagnostico" class="section">
+      <div class="section-head">
+        <div><div class="kicker">Rastreamento e confirmação</div><h2>Diagnóstico sem atalhos perigosos</h2></div>
+        <p>Os limiares abaixo seguem o PCDT brasileiro de 2026. A interpretação deve considerar sintomas, repetição, método laboratorial e situações que tornam a HbA1c pouco confiável.</p>
+      </div>
+      <div class="glass card">
+        <div class="criterion-grid">
+          <div class="criterion"><small>Glicemia de jejum</small><b>≥126 mg/dL</b><small>Jejum de 8–12 horas</small></div>
+          <div class="criterion"><small>HbA1c</small><b>≥6,5%</b><small>Método padronizado</small></div>
+          <div class="criterion"><small>TTGO 75 g — 1 hora</small><b>≥209 mg/dL</b><small>Brasil: SBD/PCDT</small></div>
+          <div class="criterion"><small>TTGO 75 g — 2 horas</small><b>≥200 mg/dL</b><small>Critério tradicional</small></div>
+          <div class="criterion"><small>Aleatória + sintomas</small><b>≥200 mg/dL</b><small>Confirma de imediato</small></div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:20px">
+        <div class="glass card">
+          <h3>Simulador de interpretação diagnóstica</h3>
+          <p class="subtle">Preencha somente os exames disponíveis. O resultado é educacional e não substitui avaliação médica.</p>
+          <div class="form-grid">
+            <div><label for="fasting">Glicemia de jejum (mg/dL)</label><input id="fasting" inputmode="decimal" type="number" min="0" placeholder="Ex.: 132" /></div>
+            <div><label for="a1c">HbA1c (%)</label><input id="a1c" inputmode="decimal" type="number" step="0.1" min="0" placeholder="Ex.: 6.8" /></div>
+            <div><label for="ogtt1">TTGO 1 h (mg/dL)</label><input id="ogtt1" inputmode="decimal" type="number" min="0" placeholder="Ex.: 215" /></div>
+            <div><label for="ogtt2">TTGO 2 h (mg/dL)</label><input id="ogtt2" inputmode="decimal" type="number" min="0" placeholder="Ex.: 205" /></div>
+            <div><label for="randomGlucose">Glicemia aleatória (mg/dL)</label><input id="randomGlucose" inputmode="decimal" type="number" min="0" placeholder="Ex.: 228" /></div>
+            <div><label for="clinicalState">Contexto</label><select id="clinicalState"><option value="asymptomatic">Assintomático</option><option value="symptoms">Sintomas clássicos inequívocos</option><option value="acute">Doença aguda / possível interferência</option></select></div>
+          </div>
+          <div class="check-row"><input id="a1cInterference" type="checkbox" /><label for="a1cInterference" style="margin:0">Há anemia, hemoglobinopatia, transfusão, DRC avançada, hemodiálise, gestação/puerpério ou outra condição que altere a HbA1c.</label></div>
+          <button class="pill-btn primary" id="diagnoseBtn">Interpretar resultados</button>
+          <div class="result-box" id="diagnosisResult"><strong>Aguardando dados</strong><span class="subtle">O sistema mostrará normalidade, pré-diabetes, diabetes confirmado ou necessidade de confirmação.</span></div>
+        </div>
+        <div class="glass card">
+          <h3>Como confirmar corretamente</h3>
+          <div class="timeline">
+            <div class="timeline-item"><h4>Hiperglicemia inequívoca</h4><p>Sintomas clássicos ou crise hiperglicêmica + glicemia aleatória ≥200 mg/dL: diagnóstico estabelecido, sem aguardar segunda amostra.</p></div>
+            <div class="timeline-item"><h4>Assintomático</h4><p>Exigir dois resultados anormais: o mesmo teste em amostras diferentes ou dois testes diferentes na mesma amostra.</p></div>
+            <div class="timeline-item"><h4>Resultados discordantes</h4><p>Repetir o teste acima do ponto de corte, valorizando o contexto clínico e a qualidade pré-analítica.</p></div>
+            <div class="timeline-item"><h4>HbA1c pouco confiável</h4><p>Preferir glicose plasmática e/ou TTGO quando a sobrevida das hemácias ou a glicação estiverem alteradas.</p></div>
+          </div>
+          <div class="note">Pré-diabetes: jejum 100–125 mg/dL; HbA1c 5,7–6,4%; TTGO 1 h 155–208 mg/dL; TTGO 2 h 140–199 mg/dL.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="metas" class="section">
+      <div class="section-head">
+        <div><div class="kicker">Controle e segurança</div><h2>Metas individualizadas</h2></div>
+        <p>Uma meta adequada reduz complicações sem produzir hipoglicemia, carga terapêutica excessiva ou perda de qualidade de vida. O alvo deve ser revisto quando o estado funcional ou clínico muda.</p>
+      </div>
+      <div class="grid-4">
+        <div class="target-card"><small>Adulto em geral</small><div class="value">HbA1c &lt;7%</div><small>Meta usual, não universal</small></div>
+        <div class="target-card"><small>Pré-prandial/jejum</small><div class="value">80–130</div><small>mg/dL</small></div>
+        <div class="target-card"><small>2 h pós-prandial</small><div class="value">&lt;180</div><small>mg/dL</small></div>
+        <div class="target-card"><small>Ao deitar</small><div class="value">90–150</div><small>mg/dL no adulto usual</small></div>
+      </div>
+      <div class="grid-2" style="margin-top:20px">
+        <div class="glass card">
+          <h3>Seletor de meta</h3>
+          <div class="form-grid">
+            <div><label for="targetProfile">Perfil clínico</label><select id="targetProfile"><option value="adult">Adulto sem fragilidade importante</option><option value="olderHealthy">Idoso saudável</option><option value="olderComplex">Idoso comprometido</option><option value="olderVeryComplex">Idoso muito comprometido / terminal</option><option value="youngRecent">Jovem, DM recente, baixo risco de hipoglicemia</option></select></div>
+            <div><label for="hypoRisk">Risco de hipoglicemia</label><select id="hypoRisk"><option value="low">Baixo</option><option value="high">Alto</option></select></div>
+          </div>
+          <button class="pill-btn primary" id="targetBtn" style="margin-top:12px">Gerar meta orientativa</button>
+          <div class="result-box" id="targetResult"><strong>Adulto em geral</strong><span>HbA1c &lt;7%; jejum 80–130 mg/dL; pós-prandial &lt;180 mg/dL; ao deitar 90–150 mg/dL.</span></div>
+        </div>
+        <div class="glass card">
+          <h3>O que significa “controle” de verdade</h3>
+          <ul class="mini-list">
+            <li>Glicemia e HbA1c dentro da meta individual.</li>
+            <li>Ausência de hipoglicemia clinicamente relevante.</li>
+            <li>Pressão arterial, lipídios, peso e tabagismo abordados.</li>
+            <li>Proteção renal, cardiovascular e ocular ativa.</li>
+            <li>Tratamento compatível com rotina, preferências e acesso.</li>
+            <li>Sem inércia terapêutica nem polifarmácia sem benefício.</li>
+          </ul>
+          <div class="note" style="margin-top:14px">Em idosos muito comprometidos, o foco deixa de ser um número rígido de HbA1c e passa a ser evitar hipoglicemia e hiperglicemia sintomática.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tratamento" class="section">
+      <div class="section-head">
+        <div><div class="kicker">Primeira decisão, não apenas primeira linha</div><h2>Tratamento do DM2</h2></div>
+        <p>Use os três painéis: o primeiro resume a lógica do SUS; o segundo aplica o modelo individualizado SBD/ADA; o terceiro organiza a insulinização basal e a intensificação.</p>
+      </div>
+      <div class="segmented" role="tablist">
+        <button class="seg-btn active" data-tab="susPanel">Trilha SUS / PCDT 2026</button>
+        <button class="seg-btn" data-tab="precisionPanel">Escolha individualizada</button>
+        <button class="seg-btn" data-tab="insulinPanel">Insulinização</button>
+      </div>
+
+      <div id="susPanel" class="tab-panel active">
+        <div class="glass card">
+          <div class="decision-lane">
+            <div class="decision-node"><b>1. Medidas para todos</b><p>Educação, terapia nutricional, atividade física, sono, cessação do tabagismo, saúde mental e autocuidado.</p></div>
+            <div class="decision-node"><b>2. Início</b><p>Diagnóstico &lt;3 meses e sem risco: pode-se testar mudança de estilo de vida por 3 meses. Caso contrário, iniciar metformina precocemente.</p></div>
+            <div class="decision-node"><b>3. Se fora da meta</b><p>Reavaliar em 3–6 meses no máximo. Intensificar com sulfonilureia, iSGLT2 ou insulina conforme perfil, acesso e critérios do protocolo.</p></div>
+            <div class="decision-node"><b>4. Dapagliflozina no SUS</b><p>Na segunda intensificação, aplicar critérios do PCDT. Dose usual: 10 mg/dia. Não iniciar se TFGe &lt;25 mL/min/1,73 m².</p></div>
+            <div class="decision-node"><b>5. Insulina</b><p>Falha do esquema oral, sintomas de insulinopenia, HbA1c &gt;9%, glicemia de jejum ≥300 mg/dL, intercorrência ou internação.</p></div>
+          </div>
+          <div class="note" style="margin-top:18px">O PCDT 2026 admite considerar terapia combinada inicial quando a HbA1c no diagnóstico é &gt;7,5%. A disponibilidade real de análogos de insulina depende da implementação e das regras locais de dispensação.</div>
+        </div>
+      </div>
+
+      <div id="precisionPanel" class="tab-panel">
+        <div class="grid-2">
+          <div class="glass card">
+            <h3>Motor de decisão terapêutica</h3>
+            <div class="form-grid">
+              <div><label for="patientA1c">HbA1c atual (%)</label><input id="patientA1c" type="number" step="0.1" placeholder="Ex.: 8.4" /></div>
+              <div><label for="goalA1c">Meta de HbA1c (%)</label><input id="goalA1c" type="number" step="0.1" value="7.0" /></div>
+              <div><label for="egfr">TFGe (mL/min/1,73 m²)</label><input id="egfr" type="number" placeholder="Ex.: 52" /></div>
+              <div><label for="weightProfile">Peso</label><select id="weightProfile"><option value="normal">Sem sobrepeso/obesidade</option><option value="overweight">Sobrepeso/obesidade</option></select></div>
+            </div>
+            <div class="grid-2" style="gap:0 18px;margin-top:8px">
+              <div>
+                <div class="check-row"><input type="checkbox" id="ascvd"/><label for="ascvd" style="margin:0">DASCV estabelecida / alto risco</label></div>
+                <div class="check-row"><input type="checkbox" id="hf"/><label for="hf" style="margin:0">Insuficiência cardíaca</label></div>
+                <div class="check-row"><input type="checkbox" id="ckd"/><label for="ckd" style="margin:0">Doença renal crônica / albuminúria</label></div>
+              </div>
+              <div>
+                <div class="check-row"><input type="checkbox" id="symptomatic"/><label for="symptomatic" style="margin:0">Poliúria, polidipsia, perda de peso / catabolismo</label></div>
+                <div class="check-row"><input type="checkbox" id="hypoConcern"/><label for="hypoConcern" style="margin:0">Alto risco de hipoglicemia</label></div>
+                <div class="check-row"><input type="checkbox" id="costConcern"/><label for="costConcern" style="margin:0">Custo/acesso é limitante</label></div>
+              </div>
+            </div>
+            <button class="pill-btn primary" id="therapyBtn">Gerar estratégia</button>
+            <div class="rec-box" id="therapyResult"><h4>Estratégia orientativa</h4><p class="subtle">Preencha o perfil para priorizar benefício cardiorrenal, perda de peso, segurança e intensidade glicêmica.</p></div>
+          </div>
+          <div class="glass card">
+            <h3>Hierarquia prática por comorbidade</h3>
+            <div class="timeline">
+              <div class="timeline-item"><h4>Insuficiência cardíaca</h4><p>Priorizar iSGLT2 com benefício comprovado, independentemente da HbA1c, salvo contraindicação.</p></div>
+              <div class="timeline-item"><h4>Doença renal crônica</h4><p>iSGLT2 para proteção renal quando elegível; considerar agonista de GLP-1 com benefício cardiovascular/renal se necessário. Controlar pressão e albuminúria.</p></div>
+              <div class="timeline-item"><h4>DASCV / alto risco</h4><p>Priorizar agonista de GLP-1 e/ou iSGLT2 com benefício cardiovascular demonstrado.</p></div>
+              <div class="timeline-item"><h4>Obesidade</h4><p>Priorizar terapias de maior eficácia ponderal, especialmente agonistas de GLP-1 ou coagonista GIP/GLP-1, conforme acesso e indicação.</p></div>
+              <div class="timeline-item"><h4>Sem comorbidade dominante</h4><p>Metformina é escolha sólida; usar combinação inicial quando a HbA1c estiver significativamente acima da meta.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="insulinPanel" class="tab-panel">
+        <div class="grid-2">
+          <div class="glass card">
+            <h3>Calculadora educacional de insulina basal inicial</h3>
+            <div class="form-grid">
+              <div><label for="weightKg">Peso (kg)</label><input id="weightKg" type="number" min="1" placeholder="Ex.: 82" /></div>
+              <div><label for="insulinFactor">Fator inicial</label><select id="insulinFactor"><option value="0.1">0,1 U/kg — mais conservador</option><option value="0.2">0,2 U/kg — hiperglicemia maior</option></select></div>
+            </div>
+            <button class="pill-btn primary" id="insulinCalcBtn" style="margin-top:12px">Calcular dose inicial</button>
+            <div class="result-box" id="insulinResult"><strong>Referência</strong><span>PCDT: iniciar NPH noturna com 10 U ou 0,1–0,2 U/kg; titular conforme glicemia de jejum.</span></div>
+            <div class="note" style="margin-top:14px">Titulação descrita no PCDT: ajustar em geral 2 U a cada 3 dias até a meta de jejum; se glicemia &lt;70 mg/dL ou hipoglicemia noturna, reduzir 2–4 U. A prescrição real exige avaliação clínica individual.</div>
+          </div>
+          <div class="glass card">
+            <h3>Quando iniciar ou intensificar</h3>
+            <ul class="mini-list">
+              <li>HbA1c &gt;9% ou glicemia de jejum ≥300 mg/dL.</li>
+              <li>Poliúria, polidipsia e perda ponderal não intencional.</li>
+              <li>Cetose, cetoacidose, síndrome hiperosmolar ou suspeita de deficiência grave de insulina.</li>
+              <li>Doença aguda, internação, cirurgia ou descompensação relevante.</li>
+              <li>Gestação com DM2 prévio: preferência por insulinoterapia.</li>
+              <li>Falha terapêutica apesar de esquema otimizado e adesão adequada.</li>
+            </ul>
+            <div class="note">Se o jejum está na meta, mas a HbA1c permanece alta, pense em hiperglicemia pós-prandial e evite “sobrebasalização”. Considere bolus prandial ou alternativa com agonista de GLP-1, conforme o cenário.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="farmacos" class="section">
+      <div class="section-head">
+        <div><div class="kicker">Comparação de classes</div><h2>Escolha farmacológica consciente</h2></div>
+        <p>Filtre por objetivo. A eficácia e os riscos são relativos e dependem de dose, fármaco, TFGe, combinação e características individuais.</p>
+      </div>
+      <div class="filters" id="drugFilters">
+        <button class="filter-btn active" data-filter="all">Todas</button>
+        <button class="filter-btn" data-filter="cardio">Cardiovascular</button>
+        <button class="filter-btn" data-filter="renal">Renal</button>
+        <button class="filter-btn" data-filter="weight">Peso</button>
+        <button class="filter-btn" data-filter="lowhypo">Baixa hipoglicemia</button>
+        <button class="filter-btn" data-filter="sus">Disponível no SUS</button>
+      </div>
+      <div class="table-wrap glass">
+        <table id="drugTable">
+          <thead><tr><th>Classe</th><th>Efeito glicêmico</th><th>Peso</th><th>Hipoglicemia</th><th>Benefícios prioritários</th><th>Alertas</th><th>SUS</th></tr></thead>
+          <tbody>
+            <tr data-tags="lowhypo sus"><td><strong>Metformina</strong></td><td>Alto</td><td>Neutro ou discreta perda</td><td>Baixo isoladamente</td><td>Experiência extensa, baixo custo, base para combinações.</td><td>GI, deficiência de B12; evitar se TFGe &lt;30. Titular lentamente.</td><td>Sim</td></tr>
+            <tr data-tags="cardio renal weight lowhypo sus"><td><strong>iSGLT2</strong></td><td>Intermediário; cai com TFGe baixa</td><td>Perda discreta</td><td>Baixo isoladamente</td><td>IC, DRC e proteção cardiovascular conforme agente.</td><td>Infecção genital, depleção volêmica, cetoacidose euglicêmica; suspender em jejum prolongado/doença aguda conforme orientação.</td><td>Dapagliflozina, com critérios</td></tr>
+            <tr data-tags="cardio renal weight lowhypo"><td><strong>Agonistas de GLP-1</strong></td><td>Alto a muito alto</td><td>Perda moderada a alta</td><td>Baixo isoladamente</td><td>DASCV, obesidade e redução de eventos com moléculas específicas.</td><td>Náuseas/vômitos; titular; avaliar risco biliar e pancreático; cautela em gastroparesia.</td><td>Não no PCDT glicêmico geral</td></tr>
+            <tr data-tags="cardio renal weight lowhypo"><td><strong>Coagonista GIP/GLP-1</strong></td><td>Muito alto</td><td>Perda muito alta</td><td>Baixo isoladamente</td><td>Maior potência glicêmica e ponderal.</td><td>Efeitos gastrointestinais; custo e acesso; contraindicações e titulação específicas.</td><td>Não</td></tr>
+            <tr data-tags="lowhypo"><td><strong>iDPP-4</strong></td><td>Intermediário</td><td>Neutro</td><td>Baixo isoladamente</td><td>Boa tolerabilidade e simplicidade; útil em idosos selecionados.</td><td>Ajuste renal para vários agentes; não combinar com GLP-1; saxagliptina tem alerta em IC.</td><td>Não</td></tr>
+            <tr data-tags="sus"><td><strong>Sulfonilureias</strong></td><td>Alto</td><td>Ganho</td><td>Moderado/alto</td><td>Baixo custo e efeito rápido.</td><td>Hipoglicemia; cautela em idosos e DRC. Gliclazida é preferível à glibenclamida em idosos.</td><td>Gliclazida e glibenclamida</td></tr>
+            <tr data-tags="lowhypo"><td><strong>Pioglitazona</strong></td><td>Alto</td><td>Ganho</td><td>Baixo isoladamente</td><td>Resistência à insulina e possível benefício em esteatose selecionada.</td><td>Edema, ganho de peso, fratura; evitar em IC sintomática.</td><td>Não no PCDT geral</td></tr>
+            <tr data-tags="sus"><td><strong>Insulina</strong></td><td>Máximo</td><td>Ganho</td><td>Alto</td><td>Descompensação, insulinopenia, gestação, falha terapêutica.</td><td>Hipoglicemia, técnica, monitorização e necessidade de titulação.</td><td>NPH, regular e análogos conforme implementação</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="monitoramento" class="section">
+      <div class="section-head">
+        <div><div class="kicker">Cuidado longitudinal</div><h2>Calendário de seguimento</h2></div>
+        <p>O monitoramento combina frequência clínica, exames laboratoriais e rastreamento de complicações. Marque os itens para usar a seção como checklist de estudo; o progresso fica salvo neste dispositivo.</p>
+      </div>
+      <div class="grid-2">
+        <div class="glass card">
+          <div class="timeline">
+            <div class="timeline-item"><h4>Em toda consulta</h4><p>PA, peso/IMC, adesão, eventos adversos, hipoglicemia, sintomas, alimentação, atividade física, tabagismo, técnica de medicação e inspeção dos pés conforme risco.</p></div>
+            <div class="timeline-item"><h4>A cada 3 meses</h4><p>HbA1c quando fora da meta ou após mudança terapêutica; revisar e intensificar sem inércia.</p></div>
+            <div class="timeline-item"><h4>A cada 6 meses</h4><p>HbA1c quando estável e dentro da meta; PCDT orienta acompanhamento semestral, com maior frequência se necessário.</p></div>
+            <div class="timeline-item"><h4>Anualmente</h4><p>Lipídios, creatinina/TFGe, relação albumina-creatinina urinária, risco cardiovascular, retina, neuropatia e avaliação estruturada dos pés.</p></div>
+            <div class="timeline-item"><h4>Quando indicado</h4><p>Vitamina B12 em uso prolongado de metformina, ECG, avaliação hepática, saúde oral, depressão, apneia do sono, vacinação e encaminhamentos.</p></div>
+          </div>
+        </div>
+        <div class="glass card">
+          <h3>Checklist anual</h3>
+          <div class="checklist" id="annualChecklist">
+            <label class="checkitem"><input type="checkbox" data-key="a1c"/><span><b>HbA1c e padrão glicêmico</b><small>Ajustar frequência conforme controle.</small></span></label>
+            <label class="checkitem"><input type="checkbox" data-key="renal"/><span><b>Creatinina/TFGe + RAC urinária</b><small>Rastrear DRC desde o diagnóstico.</small></span></label>
+            <label class="checkitem"><input type="checkbox" data-key="retina"/><span><b>Fundo de olho / retinografia</b><small>No diagnóstico e, em geral, anualmente.</small></span></label>
+            <label class="checkitem"><input type="checkbox" data-key="feet"/><span><b>Neuropatia e pés</b><small>Monofilamento mais outro teste; pulsos e deformidades.</small></span></label>
+            <label class="checkitem"><input type="checkbox" data-key="lipids"/><span><b>Perfil lipídico e risco CV</b><small>Revisar estatina e metas conforme risco.</small></span></label>
+            <label class="checkitem"><input type="checkbox" data-key="bp"/><span><b>Pressão arterial</b><small>Meta individual; frequentemente &lt;130/80 mmHg quando segura.</small></span></label>
+            <label class="checkitem"><input type="checkbox" data-key="vaccines"/><span><b>Vacinação</b><small>Influenza, COVID-19, pneumocócica, hepatite B, herpes-zóster e outras por idade/risco.</small></span></label>
+            <label class="checkitem"><input type="checkbox" data-key="mental"/><span><b>Saúde mental, sono e autocuidado</b><small>Depressão, sofrimento relacionado ao diabetes e apneia.</small></span></label>
+          </div>
+          <div class="progress"><span id="checkProgress"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="complicacoes" class="section">
+      <div class="section-head">
+        <div><div class="kicker">Proteção de órgãos</div><h2>Complicações e pontos de decisão</h2></div>
+        <p>O rastreamento deve começar cedo porque muitas complicações já podem estar presentes no diagnóstico do DM2.</p>
+      </div>
+      <div class="grid-4">
+        <article class="glass card comp-card"><div class="label">Rim</div><h3>Doença renal do diabetes</h3><ul><li>RAC urinária e TFGe desde o diagnóstico e ao menos anualmente.</li><li>iSGLT2 quando elegível para proteção renal.</li><li>Metformina: evitar se TFGe &lt;30.</li><li>IECA/BRA quando hipertensão com albuminúria, conforme indicação.</li></ul></article>
+        <article class="glass card comp-card"><div class="label">Olhos</div><h3>Retinopatia diabética</h3><ul><li>Rastreamento no diagnóstico do DM2.</li><li>Exame com dilatação e retinografia/mapeamento.</li><li>Anual se ausente ou leve no PCDT; mais frequente se moderada/grave.</li><li>Encaminhar prontamente se achado relevante.</li></ul></article>
+        <article class="glass card comp-card"><div class="label">Nervos e pés</div><h3>Neuropatia e pé diabético</h3><ul><li>Avaliar no diagnóstico e anualmente.</li><li>Monofilamento de 10 g + diapasão 128 Hz ou outro teste.</li><li>Inspeção, pulsos, deformidade, calçado e autocuidado.</li><li>Infecção progressiva, isquemia ou Charcot: urgência.</li></ul></article>
+        <article class="glass card comp-card"><div class="label">Coração e cérebro</div><h3>Risco cardiovascular</h3><ul><li>Estratificar no diagnóstico e pelo menos anualmente.</li><li>Tratar pressão, lipídios, tabagismo e peso.</li><li>iSGLT2/GLP-1 com benefício comprovado conforme perfil.</li><li>Não reduzir o cuidado a “baixar a glicose”.</li></ul></article>
+      </div>
+      <div class="grid-3" style="margin-top:18px">
+        <article class="glass card"><h3>Hipoglicemia</h3><p class="subtle">Glicose &lt;70 mg/dL exige ação. Paciente consciente: 15 g de carboidrato de ação rápida, reavaliar em 15 minutos e repetir se necessário. Alteração de consciência: glucagon se disponível e emergência.</p></article>
+        <article class="glass card"><h3>Cetoacidose euglicêmica</h3><p class="subtle">Pode ocorrer com iSGLT2 mesmo sem glicose muito alta. Náuseas, vômitos, dor abdominal, dispneia e cetose exigem suspensão do fármaco e avaliação urgente.</p></article>
+        <article class="glass card"><h3>Crise hiperglicêmica</h3><p class="subtle">Desidratação, alteração do sensório, vômitos, respiração anormal ou hiperglicemia importante são sinais de emergência. O PCDT ambulatorial não substitui protocolos de urgência.</p></article>
+      </div>
+    </section>
+
+    <section id="estudo" class="section">
+      <div class="section-head">
+        <div><div class="kicker">Evocação ativa</div><h2>Flashcards e casos clínicos</h2></div>
+        <p>Use os cartões para memorização rápida e os casos para treinar decisão. O desempenho fica salvo localmente.</p>
+      </div>
+      <div class="study-layout">
+        <div>
+          <div class="flashcard-shell">
+            <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard; toque para virar">
+              <div class="face front"><div class="deck-meta"><span id="cardCategory">Diagnóstico</span><span id="cardCounter">1/30</span></div><h3 id="cardQuestion"></h3><p>Toque para revelar.</p></div>
+              <div class="face back"><div class="deck-meta"><span>Resposta</span><span id="cardCounterBack">1/30</span></div><h3 id="cardAnswer"></h3><p id="cardExplain"></p></div>
+            </div>
+          </div>
+          <div class="study-controls">
+            <button class="pill-btn" id="prevCard">Anterior</button>
+            <button class="pill-btn primary" id="flipCard">Virar</button>
+            <button class="pill-btn" id="nextCard">Próximo</button>
+            <button class="pill-btn" id="shuffleCards">Embaralhar</button>
+          </div>
+          <div class="progress"><span id="cardProgress"></span></div>
+        </div>
+        <div class="glass card">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><div class="kicker">Casos clínicos</div><h3 style="margin-top:4px">Decisão guiada</h3></div><div class="chip"><strong id="caseScore">0</strong> acertos</div></div>
+          <div class="case-list" id="caseList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fontes" class="section">
+      <div class="section-head">
+        <div><div class="kicker">Rastreabilidade</div><h2>Fontes e revisão</h2></div>
+        <p>Conteúdo confrontado com diretrizes oficiais atuais. A trilha de acesso público do SUS e a estratégia clínica internacional são mostradas separadamente para evitar confusão entre disponibilidade e melhor escolha baseada em desfechos.</p>
+      </div>
+      <div class="grid-2">
+        <div class="glass card">
+          <h3>Fontes primárias</h3>
+          <ul class="mini-list">
+            <li><a href="https://www.gov.br/conitec/pt-br/midias/protocolos/2026/pcdt-diabete-melito-tipo-2" target="_blank" rel="noopener">Ministério da Saúde — PCDT de Diabete Melito Tipo 2, atualizado em 2026</a>.</li>
+            <li><a href="https://diretriz.diabetes.org.br/" target="_blank" rel="noopener">Sociedade Brasileira de Diabetes — Diretriz Oficial, edição 2025</a>.</li>
+            <li><a href="https://diretriz.diabetes.org.br/manejo-da-terapia-antidiabetica-no-dm2-2/" target="_blank" rel="noopener">SBD — Manejo da terapia antidiabética no DM2</a>.</li>
+            <li><a href="https://diabetesjournals.org/care/issue/49/Supplement_1" target="_blank" rel="noopener">American Diabetes Association — Standards of Care in Diabetes 2026</a>.</li>
+            <li><a href="https://kdigo.org/guidelines/ckd-evaluation-and-management/" target="_blank" rel="noopener">KDIGO — Guideline 2024 para avaliação e manejo da DRC</a>.</li>
+          </ul>
+        </div>
+        <div class="glass card">
+          <h3>Principais correções em relação ao material-base</h3>
+          <ul class="mini-list">
+            <li>O risco cardiovascular, renal e de insuficiência cardíaca modifica diretamente a escolha do antidiabético.</li>
+            <li>Metformina não é obrigatoriamente a primeira opção isolada em todo paciente; terapias com benefício de órgão podem ser prioritárias.</li>
+            <li>O PCDT 2026 considera terapia combinada inicial quando a HbA1c é &gt;7,5% no diagnóstico.</li>
+            <li>O PCDT 2026 incorpora análogos de insulina de ação rápida e prolongada, com implementação gradual.</li>
+            <li>O critério de TTGO de 1 hora (≥209 mg/dL) foi mantido no fluxo brasileiro.</li>
+          </ul>
+          <div class="note">Revisão editorial do site: 16 de junho de 2026. Uso educacional; confirme sempre atualizações, notas técnicas locais, bula, disponibilidade e contraindicações.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">Atlas Clínico DM2 — material educacional para estudo médico. Não substitui julgamento clínico, protocolos institucionais ou prescrição individual.</footer>
+  </main>
+
+  <div class="modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Busca no atlas">
+    <div class="modal-card">
+      <div class="modal-head"><div><div class="kicker">Busca rápida</div><h3 style="margin:4px 0 0">Encontre um tema</h3></div><button class="icon-btn" id="closeSearch" aria-label="Fechar busca">×</button></div>
+      <input id="searchInput" type="search" placeholder="Ex.: dapagliflozina, HbA1c, neuropatia, insulina..." style="margin-top:16px" />
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const toast = (msg) => { const el=$('#toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(window.__toast); window.__toast=setTimeout(()=>el.classList.remove('show'),2600); };
+    const goTo = id => document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+
+    // Navigation
+    $$('.nav-link').forEach(btn => btn.addEventListener('click', () => goTo(btn.dataset.target)));
+    $$('[data-go]').forEach(btn => btn.addEventListener('click', () => goTo(btn.dataset.go)));
+    const sections = $$('main section[id]');
+    const observer = new IntersectionObserver(entries => entries.forEach(e => {
+      if(e.isIntersecting){ $$('.nav-link').forEach(b=>b.classList.toggle('active', b.dataset.target===e.target.id)); }
+    }), {rootMargin:'-25% 0px -65% 0px'});
+    sections.forEach(s=>observer.observe(s));
+    $$('.flow-step').forEach(step=>step.addEventListener('click',()=>step.classList.toggle('open')));
+
+    // Theme
+    const savedTheme = localStorage.getItem('dm2-theme') || 'dark';
+    document.body.dataset.theme=savedTheme;
+    $('#themeBtn').addEventListener('click',()=>{
+      const t=document.body.dataset.theme==='dark'?'light':'dark'; document.body.dataset.theme=t; localStorage.setItem('dm2-theme',t); toast(`Tema ${t==='dark'?'escuro':'claro'} ativado`);
+    });
+    $('#printBtn').addEventListener('click',()=>window.print());
+
+    // Diagnosis
+    const num = id => { const v=parseFloat($(id).value); return Number.isFinite(v)?v:null; };
+    $('#diagnoseBtn').addEventListener('click',()=>{
+      const f=num('#fasting'), a=num('#a1c'), o1=num('#ogtt1'), o2=num('#ogtt2'), r=num('#randomGlucose');
+      const state=$('#clinicalState').value, interference=$('#a1cInterference').checked;
+      const tests=[]; const pre=[];
+      if(f!==null){ if(f>=126) tests.push('glicemia de jejum'); else if(f>=100) pre.push('jejum'); }
+      if(a!==null && !interference){ if(a>=6.5) tests.push('HbA1c'); else if(a>=5.7) pre.push('HbA1c'); }
+      if(o1!==null){ if(o1>=209) tests.push('TTGO 1 h'); else if(o1>=155) pre.push('TTGO 1 h'); }
+      if(o2!==null){ if(o2>=200) tests.push('TTGO 2 h'); else if(o2>=140) pre.push('TTGO 2 h'); }
+      const box=$('#diagnosisResult'); box.className='result-box';
+      if(r!==null && r>=200 && state==='symptoms'){
+        box.classList.add('danger'); box.innerHTML='<strong>Diabetes mellitus — critério confirmatório</strong><span>Glicemia aleatória ≥200 mg/dL associada a sintomas clássicos inequívocos confirma o diagnóstico. Avaliar gravidade e necessidade de tratamento imediato.</span>';
+      } else if(tests.length>=2){
+        box.classList.add('danger'); box.innerHTML=`<strong>Diabetes mellitus confirmado por ${tests.length} critérios</strong><span>Critérios positivos: ${tests.join(', ')}. Correlacionar clinicamente e classificar o tipo de diabetes.</span>`;
+      } else if(tests.length===1){
+        box.classList.add('warn'); box.innerHTML=`<strong>Um teste na faixa de diabetes — requer confirmação</strong><span>Critério positivo: ${tests[0]}. Em paciente sem hiperglicemia inequívoca, repetir o teste ou confirmar com outro método.</span>`;
+      } else if(pre.length){
+        box.classList.add('warn'); box.innerHTML=`<strong>Faixa de pré-diabetes</strong><span>Alterações em: ${pre.join(', ')}. Reforçar estilo de vida, avaliar risco global e repetir em geral anualmente.</span>`;
+      } else if([f,a,o1,o2,r].every(v=>v===null)){
+        box.innerHTML='<strong>Insira ao menos um resultado</strong><span>O simulador precisa de um valor laboratorial para interpretar.</span>';
+      } else {
+        box.classList.add('success'); box.innerHTML='<strong>Sem critério laboratorial de diabetes ou pré-diabetes nos dados informados</strong><span>Manter rastreamento conforme idade e fatores de risco. Resultado isolado não exclui diabetes quando a suspeita clínica é alta.</span>';
+      }
+      if(interference && a!==null) box.innerHTML += '<br><small>HbA1c desconsiderada por possível interferência; prefira critérios baseados em glicose.</small>';
+      if(state==='acute') box.innerHTML += '<br><small>Doença aguda pode distorcer a glicose. Reavaliar após estabilização, sem atrasar tratamento se houver descompensação.</small>';
+    });
+
+    // Targets
+    $('#targetBtn').addEventListener('click',()=>{
+      const p=$('#targetProfile').value, high=$('#hypoRisk').value==='high';
+      const data={
+        adult:['Adulto em geral','HbA1c <7%; jejum 80–130 mg/dL; pós-prandial <180 mg/dL; ao deitar 90–150 mg/dL.'],
+        olderHealthy:['Idoso saudável','HbA1c <7,5%; jejum 80–130 mg/dL; pós-prandial <180 mg/dL; ao deitar 90–150 mg/dL.'],
+        olderComplex:['Idoso comprometido','HbA1c <8%; jejum 90–150 mg/dL; pós-prandial <180 mg/dL; ao deitar 100–180 mg/dL.'],
+        olderVeryComplex:['Idoso muito comprometido','Evitar sintomas de hiperglicemia e hipoglicemia; jejum 100–180 mg/dL; ao deitar 110–200 mg/dL.'],
+        youngRecent:['Jovem, DM recente e baixo risco','Pode-se considerar alvo mais rigoroso, como HbA1c <6,5%, se alcançável sem hipoglicemia ou carga excessiva.']
+      }[p];
+      const extra=high?' Como o risco de hipoglicemia é alto, priorize segurança e considere meta menos intensa.':'';
+      const box=$('#targetResult'); box.className='result-box success'; box.innerHTML=`<strong>${data[0]}</strong><span>${data[1]}${extra}</span>`;
+    });
+
+    // Treatment tabs
+    $$('.seg-btn').forEach(btn=>btn.addEventListener('click',()=>{
+      $$('.seg-btn').forEach(b=>b.classList.remove('active')); $$('.tab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active'); document.getElementById(btn.dataset.tab).classList.add('active');
+    }));
+
+    // Therapy engine
+    $('#therapyBtn').addEventListener('click',()=>{
+      const a=num('#patientA1c'), goal=num('#goalA1c')||7, egfr=num('#egfr');
+      const ascvd=$('#ascvd').checked, hf=$('#hf').checked, ckd=$('#ckd').checked, symptoms=$('#symptomatic').checked;
+      const overweight=$('#weightProfile').value==='overweight', hypo=$('#hypoConcern').checked, cost=$('#costConcern').checked;
+      const delta=a!==null?a-goal:null; const lines=[]; const tags=[];
+      if(symptoms || (a!==null && a>9)) { lines.push('<strong>Prioridade imediata:</strong> considerar terapia baseada em insulina para estabilização, sobretudo se houver perda ponderal, cetose, desidratação ou glicemia muito elevada.'); tags.push('insulina'); }
+      if(hf){ lines.push('<strong>Insuficiência cardíaca:</strong> priorizar um iSGLT2 com benefício comprovado, independentemente da HbA1c, se não houver contraindicação.'); tags.push('iSGLT2'); }
+      if(ckd){ lines.push('<strong>Doença renal:</strong> priorizar iSGLT2 para proteção renal quando elegível; considerar agonista de GLP-1 com benefício cardiovascular/renal se controle adicional for necessário.'); tags.push('proteção renal'); }
+      if(ascvd){ lines.push(`<strong>DASCV/alto risco:</strong> priorizar ${overweight?'agonista de GLP-1 com benefício cardiovascular e perda ponderal':'iSGLT2 ou agonista de GLP-1 com benefício cardiovascular'}, conforme perfil e acesso.`); tags.push('benefício CV'); }
+      if(overweight && !ascvd){ lines.push('<strong>Sobrepeso/obesidade:</strong> favorecer agonista de GLP-1 ou coagonista GIP/GLP-1 quando acessível; iSGLT2 é alternativa com perda ponderal menor.'); tags.push('peso'); }
+      if(!hf && !ckd && !ascvd && !symptoms){ lines.push('<strong>Sem comorbidade dominante:</strong> metformina é uma escolha inicial robusta, desde que tolerada e com TFGe adequada.'); tags.push('metformina'); }
+      if(delta!==null && delta>=0.5){ lines.push('<strong>Intensidade:</strong> a HbA1c está pelo menos 0,5 ponto acima da meta; a SBD considera terapia dupla inicial, evitando atrasos na intensificação.'); tags.push('terapia dupla'); }
+      if(egfr!==null && egfr<30){ lines.push('<strong>Função renal:</strong> evitar metformina com TFGe <30 mL/min/1,73 m². Ajustar ou evitar outros fármacos conforme a molécula.'); tags.push('TFGe <30'); }
+      else if(egfr!==null && egfr<45){ lines.push('<strong>Função renal:</strong> revisar dose e tolerabilidade da metformina; a eficácia glicêmica do iSGLT2 diminui, mas a proteção cardiorrenal pode persistir.'); tags.push('ajuste renal'); }
+      if(hypo){ lines.push('<strong>Hipoglicemia:</strong> evitar sulfonilureias e esquemas de insulina desnecessariamente intensos; preferir classes de baixo risco.'); tags.push('baixo risco de hipo'); }
+      if(cost){ lines.push('<strong>Custo/acesso:</strong> metformina, sulfonilureia e insulina humana são opções acessíveis, mas o risco de hipoglicemia e ganho de peso deve entrar na decisão.'); tags.push('acesso'); }
+      if(!lines.length) lines.push('Preencha o perfil clínico para gerar uma estratégia orientativa.');
+      $('#therapyResult').innerHTML=`<h4>Estratégia orientativa</h4><p class="subtle">${lines.join('<br><br>')}</p><div class="tag-line">${[...new Set(tags)].map(t=>`<span>${t}</span>`).join('')}</div>`;
+    });
+
+    // Insulin calculator
+    $('#insulinCalcBtn').addEventListener('click',()=>{
+      const w=num('#weightKg'), factor=parseFloat($('#insulinFactor').value); const box=$('#insulinResult');
+      if(!w){ box.className='result-box warn'; box.innerHTML='<strong>Informe o peso</strong><span>Digite um valor válido em quilogramas.</span>'; return; }
+      const dose=Math.max(1,Math.round(w*factor));
+      box.className='result-box success'; box.innerHTML=`<strong>Dose basal inicial calculada: ${dose} U/dia</strong><span>${w} kg × ${factor.toFixed(1).replace('.',',')} U/kg. O PCDT também aceita início fixo com 10 U. A dose deve ser titulada pela glicemia de jejum e pelo risco de hipoglicemia.</span>`;
+    });
+
+    // Drug filters
+    $$('#drugFilters .filter-btn').forEach(btn=>btn.addEventListener('click',()=>{
+      $$('#drugFilters .filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const f=btn.dataset.filter;
+      $$('#drugTable tbody tr').forEach(row=>row.style.display=(f==='all'||row.dataset.tags.includes(f))?'':'none');
+    }));
+
+    // Checklist persistence
+    const checks=$$('#annualChecklist input');
+    const updateCheck=()=>{ const state={}; checks.forEach(c=>state[c.dataset.key]=c.checked); localStorage.setItem('dm2-checklist',JSON.stringify(state)); const pct=Math.round(checks.filter(c=>c.checked).length/checks.length*100); $('#checkProgress').style.width=pct+'%'; };
+    const checkState=JSON.parse(localStorage.getItem('dm2-checklist')||'{}'); checks.forEach(c=>{ c.checked=!!checkState[c.dataset.key]; c.addEventListener('change',updateCheck); }); updateCheck();
+
+    // Flashcards
+    const flashcards = [
+      ['Diagnóstico','Qual é o ponto de corte da glicemia de jejum para diabetes?','≥126 mg/dL.','Em paciente assintomático, um resultado isolado precisa de confirmação.'],
+      ['Diagnóstico','Qual é o ponto de corte da HbA1c para diabetes?','≥6,5%.','Usar método padronizado e considerar interferências na sobrevida das hemácias.'],
+      ['Diagnóstico','Qual é o critério brasileiro do TTGO de 1 hora para DM2?','≥209 mg/dL.','Pré-diabetes no TTGO de 1 h: 155–208 mg/dL.'],
+      ['Diagnóstico','Glicemia aleatória ≥200 mg/dL confirma diabetes em qual contexto?','Sintomas clássicos inequívocos ou crise hiperglicêmica.','Sem esse contexto, confirme por outro teste.'],
+      ['Rastreamento','A partir de qual idade o PCDT 2026 recomenda rastrear todos?','35 anos.','Antes disso, rastrear sobrepeso/obesidade com fator de risco.'],
+      ['Metas','Qual é a meta usual de HbA1c no adulto com DM2?','<7%.','A meta deve ser individualizada por idade, fragilidade, comorbidades e hipoglicemia.'],
+      ['Metas','Qual é a faixa usual de glicemia de jejum?','80–130 mg/dL.','Metas menos rígidas podem ser adequadas em idosos comprometidos.'],
+      ['Metas','Qual é a meta usual 2 horas após a refeição?','<180 mg/dL.','Avaliar pós-prandial quando HbA1c está alta com jejum já controlado.'],
+      ['Tratamento','Metformina é obrigatoriamente a primeira linha em todo DM2?','Não.','IC, DRC, DASCV e obesidade podem tornar iSGLT2 ou GLP-1 prioritários.'],
+      ['Tratamento','Quando a SBD considera terapia dupla inicial?','HbA1c ≥7,5% ou ≥0,5% acima da meta.','A ideia é evitar inércia terapêutica.'],
+      ['Cardiorrenal','Qual classe é prioritária na insuficiência cardíaca?','iSGLT2.','O benefício é independente do efeito glicêmico e da HbA1c em muitos cenários.'],
+      ['Cardiorrenal','Qual classe combina redução de peso e benefício cardiovascular?','Agonista do receptor GLP-1.','O benefício depende da molécula e da população estudada.'],
+      ['Rim','Quando evitar metformina?','TFGe <30 mL/min/1,73 m².','Entre 30 e 45, reduzir/reavaliar conforme dose, risco e diretriz.'],
+      ['Rim','Quais exames rastreiam doença renal diabética?','TFGe e relação albumina-creatinina urinária.','Solicitar desde o diagnóstico e ao menos anualmente.'],
+      ['Insulina','Quais achados favorecem início de insulina?','Sintomas catabólicos, HbA1c >9%, jejum ≥300 mg/dL, crise ou falha terapêutica.','A insulinização pode ser transitória após estabilização.'],
+      ['Insulina','Dose inicial usual de insulina basal no PCDT?','10 U ou 0,1–0,2 U/kg/dia.','Titular pela glicemia de jejum e hipoglicemia.'],
+      ['Insulina','O que é sobrebasalização?','Excesso de insulina basal sem corrigir hiperglicemia pós-prandial.','Suspeitar se jejum está na meta e HbA1c continua elevada.'],
+      ['Segurança','Qual é o limiar de hipoglicemia?','<70 mg/dL.','Tratar imediatamente; avaliar causa e ajustar o esquema.'],
+      ['Segurança','Qual complicação rara pode ocorrer com iSGLT2 sem glicose muito alta?','Cetoacidose euglicêmica.','Náusea, vômito, dor abdominal, dispneia e cetose exigem urgência.'],
+      ['Olhos','Quando rastrear retinopatia no DM2?','No momento do diagnóstico.','O PCDT orienta acompanhamento anual se ausente ou leve.'],
+      ['Neuropatia','Quando rastrear neuropatia periférica no DM2?','No diagnóstico e anualmente.','Usar monofilamento mais outro teste, preferencialmente diapasão.'],
+      ['Pés','Qual achado de pé diabético exige urgência?','Infecção progressiva, isquemia crítica, gangrena ou suspeita de Charcot agudo.','Não adiar encaminhamento.'],
+      ['Seguimento','Com que frequência medir HbA1c fora da meta?','Em geral, a cada 3 meses.','Dentro da meta e estável, pode ser a cada 6 meses.'],
+      ['Estilo de vida','Qual é a meta geral de exercício aeróbico?','Pelo menos 150 minutos por semana.','Associar resistência 2–3 vezes/semana e reduzir sedentarismo.'],
+      ['Gestação','Como tratar DM2 pré-gestacional durante a gestação?','Preferir insulinoterapia.','Interromper antidiabéticos não insulínicos quando a substituição imediata estiver garantida.'],
+      ['Idoso','Qual é a meta de HbA1c no idoso comprometido?','<8%.','Em muito comprometidos, priorizar ausência de sintomas e hipoglicemia.'],
+      ['Fármacos','Qual sulfonilureia é preferível no idoso segundo o PCDT?','Gliclazida.','Tem menor risco de hipoglicemia que glibenclamida.'],
+      ['HbA1c','Cite uma situação que torna HbA1c pouco confiável.','Anemia, hemoglobinopatia, transfusão, hemodiálise, gestação ou puerpério.','Nessas situações, valorize glicose plasmática/TTGO.'],
+      ['Cardiovascular','O risco cardiovascular altera a escolha do antidiabético?','Sim, diretamente.','A resposta “não altera” está desatualizada diante de SBD/ADA atuais.'],
+      ['Conceito','Qual é o objetivo final do tratamento do DM2?','Reduzir complicações e preservar qualidade de vida, não apenas baixar glicose.','Inclui rim, coração, cérebro, olhos, nervos, pés, peso e segurança.']
+    ];
+    let cardOrder=[...flashcards.keys()], cardIndex=0;
+    function renderCard(){ const c=flashcards[cardOrder[cardIndex]]; $('#flashcard').classList.remove('flipped'); $('#cardCategory').textContent=c[0]; $('#cardQuestion').textContent=c[1]; $('#cardAnswer').textContent=c[2]; $('#cardExplain').textContent=c[3]; $('#cardCounter').textContent=$('#cardCounterBack').textContent=`${cardIndex+1}/${flashcards.length}`; $('#cardProgress').style.width=`${(cardIndex+1)/flashcards.length*100}%`; localStorage.setItem('dm2-card-index',cardIndex); }
+    cardIndex=Math.min(parseInt(localStorage.getItem('dm2-card-index')||'0'),flashcards.length-1); renderCard();
+    const flip=()=>$('#flashcard').classList.toggle('flipped');
+    $('#flashcard').addEventListener('click',flip); $('#flashcard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}}); $('#flipCard').addEventListener('click',flip);
+    $('#prevCard').addEventListener('click',()=>{cardIndex=(cardIndex-1+flashcards.length)%flashcards.length;renderCard();});
+    $('#nextCard').addEventListener('click',()=>{cardIndex=(cardIndex+1)%flashcards.length;renderCard();});
+    $('#shuffleCards').addEventListener('click',()=>{cardOrder.sort(()=>Math.random()-.5);cardIndex=0;renderCard();toast('Flashcards embaralhados');});
+
+    // Clinical cases
+    const cases=[
+      {q:'Homem de 47 anos, assintomático, HbA1c 6,8% e glicemia de jejum 132 mg/dL na mesma coleta.', a:['Pré-diabetes','DM2 confirmado','Repetir obrigatoriamente os dois exames','Diagnóstico apenas se TTGO positivo'], c:1, e:'Dois testes diferentes acima do ponto de corte na mesma amostra confirmam diabetes em assintomático.'},
+      {q:'Mulher com poliúria, polidipsia, perda de peso e glicemia aleatória de 224 mg/dL.', a:['Pré-diabetes','Repetir em 3 meses antes de tratar','DM confirmado e avaliar gravidade','Solicitar apenas HbA1c'], c:2, e:'Glicemia aleatória ≥200 mg/dL com sintomas clássicos inequívocos confirma o diagnóstico.'},
+      {q:'Paciente com DM2, HbA1c 6,9%, metformina, insuficiência cardíaca com fração de ejeção reduzida.', a:['Manter apenas metformina porque HbA1c está na meta','Adicionar iSGLT2 com benefício em IC','Adicionar glibenclamida','Suspender todo tratamento'], c:1, e:'Na insuficiência cardíaca, iSGLT2 é priorizado pelo benefício de órgão, independentemente da necessidade de reduzir HbA1c.'},
+      {q:'Paciente com DM2, obesidade e infarto prévio, HbA1c 7,8%.', a:['Glibenclamida obrigatória','Agonista de GLP-1 com benefício CV, associado conforme necessidade','Somente dieta por 6 meses','Insulina regular isolada'], c:1, e:'Obesidade e DASCV favorecem agonista de GLP-1 com benefício cardiovascular; iSGLT2 também pode integrar a estratégia.'},
+      {q:'Paciente em metformina com TFGe 27 mL/min/1,73 m².', a:['Aumentar metformina','Manter sem revisão','Suspender/evitar metformina e reorganizar tratamento','Adicionar glibenclamida em dose máxima'], c:2, e:'Metformina deve ser evitada com TFGe <30. A escolha subsequente depende do contexto renal e cardiorrenal.'},
+      {q:'DM2 recém-diagnosticado, HbA1c 11,2%, poliúria e perda ponderal.', a:['Mudança de estilo de vida isolada','Metformina por 6 meses antes de qualquer ajuste','Terapia baseada em insulina para estabilização','iDPP-4 isolado'], c:2, e:'Hiperglicemia importante com sintomas de insulinopenia exige estabilização com insulina; depois o esquema pode ser revisto.'},
+      {q:'Idosa frágil, quedas, hipoglicemias recorrentes, HbA1c 6,4% em sulfonilureia.', a:['Intensificar para HbA1c <6%','Desintensificar e ampliar a meta','Adicionar insulina basal','Ignorar hipoglicemia porque HbA1c está boa'], c:1, e:'Em fragilidade e hipoglicemia, segurança supera controle excessivamente rigoroso. Rever sulfonilureia e desintensificar.'},
+      {q:'Gestante com DM2 pré-gestacional em tratamento oral.', a:['Manter qualquer esquema sem revisão','Substituir por insulinoterapia com planejamento imediato','Suspender tudo até o parto','Adicionar glibenclamida'], c:1, e:'No DM2 pré-gestacional, a estratégia preferida é insulinoterapia, com transição segura e acompanhamento especializado.'}
+    ];
+    let score=JSON.parse(localStorage.getItem('dm2-case-score')||'{"correct":0,"answered":{}}');
+    function renderCases(){ const list=$('#caseList'); list.innerHTML=''; cases.forEach((cs,i)=>{ const el=document.createElement('article'); el.className='case-card'; el.innerHTML=`<h4>Caso ${i+1}</h4><p>${cs.q}</p><div class="answers">${cs.a.map((x,j)=>`<button class="answer-btn" data-case="${i}" data-answer="${j}">${String.fromCharCode(65+j)}. ${x}</button>`).join('')}</div><div class="case-feedback" id="feedback-${i}">${cs.e}</div>`; list.appendChild(el); }); $('#caseScore').textContent=score.correct||0; Object.keys(score.answered||{}).forEach(i=>applyCaseState(+i,score.answered[i],false)); }
+    function applyCaseState(i,ans,persist=true){ const cs=cases[i]; const buttons=$$(`[data-case="${i}"]`); buttons.forEach((b,j)=>{b.disabled=true; if(j===cs.c)b.classList.add('correct'); if(j===ans && j!==cs.c)b.classList.add('wrong');}); $(`#feedback-${i}`).classList.add('show'); if(persist && score.answered[i]===undefined){score.answered[i]=ans;if(ans===cs.c)score.correct++;localStorage.setItem('dm2-case-score',JSON.stringify(score));$('#caseScore').textContent=score.correct;} }
+    renderCases(); $('#caseList').addEventListener('click',e=>{ const b=e.target.closest('[data-case]'); if(!b)return; applyCaseState(+b.dataset.case,+b.dataset.answer,true); });
+
+    // Search
+    const searchIndex=[
+      ['Rastreamento a partir de 35 anos','fluxo'],['Critérios diagnósticos e confirmação','diagnostico'],['TTGO de 1 hora','diagnostico'],['Metas de HbA1c e glicemia','metas'],['PCDT e tratamento no SUS','tratamento'],['Dapagliflozina','tratamento'],['Escolha por risco cardiovascular','tratamento'],['Insuficiência cardíaca e iSGLT2','tratamento'],['Doença renal crônica','complicacoes'],['Insulina e insulinização basal','tratamento'],['Metformina','farmacos'],['Agonista de GLP-1','farmacos'],['Sulfonilureias','farmacos'],['Retinopatia','complicacoes'],['Neuropatia e pé diabético','complicacoes'],['Monitoramento anual','monitoramento'],['Flashcards','estudo'],['Casos clínicos','estudo']
+    ];
+    const modal=$('#searchModal'); $('#searchBtn').addEventListener('click',()=>{modal.classList.add('open');setTimeout(()=>$('#searchInput').focus(),100);}); $('#closeSearch').addEventListener('click',()=>modal.classList.remove('open')); modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
+    $('#searchInput').addEventListener('input',e=>{ const q=e.target.value.trim().toLowerCase(); const hits=searchIndex.filter(x=>x[0].toLowerCase().includes(q)); $('#searchResults').innerHTML=(q?hits:searchIndex.slice(0,8)).map(x=>`<div class="search-hit" data-hit="${x[1]}"><b>${x[0]}</b><small>Abrir seção</small></div>`).join('')||'<div class="subtle">Nenhum resultado.</div>'; });
+    $('#searchInput').dispatchEvent(new Event('input')); $('#searchResults').addEventListener('click',e=>{const h=e.target.closest('[data-hit]');if(h){modal.classList.remove('open');goTo(h.dataset.hit);}});
+    document.addEventListener('keydown',e=>{ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#searchBtn').click();} if(e.key==='Escape')modal.classList.remove('open'); });
+  </script>
+</body>
+</html>
